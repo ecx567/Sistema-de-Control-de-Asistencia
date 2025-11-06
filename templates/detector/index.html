@@ -1,0 +1,117 @@
+{% extends 'detector/base.html' %}
+
+{% block title %}Dashboard - Sistema de Asistencia{% endblock %}
+
+{% block content %}
+<h2>📹 Detección en Tiempo Real</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>PERSONAS REGISTRADAS</h3>
+        <div class="value" id="total-personas">{{ total_personas }}</div>
+        <div class="label">En el sistema</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>REGISTROS HOY</h3>
+        <div class="value" id="registros-hoy">{{ registros_hoy }}</div>
+        <div class="label">Detecciones realizadas</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>PERSONAS DETECTADAS</h3>
+        <div class="value" id="personas-hoy">{{ personas_hoy }}</div>
+        <div class="label">Hoy (únicas)</div>
+    </div>
+</div>
+
+<div class="info-box">
+    <h3>🔍 Cámara en Vivo</h3>
+    <p>El sistema está detectando rostros en tiempo real utilizando OpenCV. Los rostros detectados se marcarán con un rectángulo y se registrará automáticamente la asistencia.</p>
+</div>
+
+<div class="video-container">
+    <img src="{% url 'detector:video_feed' %}" alt="Video en tiempo real" style="width: 100%; height: auto;">
+</div>
+
+<div class="info-box">
+    <h3>ℹ️ Información del Sistema</h3>
+    <ul style="margin-left: 20px; margin-top: 10px;">
+        <li>🟢 <strong>Verde:</strong> Detección con alta confianza (> 80%)</li>
+        <li>🟡 <strong>Amarillo:</strong> Detección con confianza media (60-80%)</li>
+        <li>🔴 <strong>Rojo:</strong> Detección con baja confianza (< 60%)</li>
+    </ul>
+</div>
+
+<h3 style="margin-top: 30px;">📋 Últimos Registros</h3>
+<div id="ultimos-registros" style="margin-top: 15px;">
+    <p style="text-align: center; color: #666;">Cargando registros...</p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Actualizar estadísticas cada 3 segundos
+    function actualizarEstadisticas() {
+        fetch('{% url "detector:estadisticas_api" %}')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total-personas').textContent = data.total_personas;
+                document.getElementById('registros-hoy').textContent = data.registros_hoy;
+                document.getElementById('personas-hoy').textContent = data.personas_hoy;
+                
+                // Actualizar tabla de últimos registros
+                actualizarTablaRegistros(data.ultimos_registros);
+            })
+            .catch(error => console.error('Error al actualizar estadísticas:', error));
+    }
+
+    function actualizarTablaRegistros(registros) {
+        const container = document.getElementById('ultimos-registros');
+        
+        if (registros.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #666;">No hay registros para mostrar</p>';
+            return;
+        }
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Persona</th>
+                        <th>Hora</th>
+                        <th>Tipo</th>
+                        <th>Confianza</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        registros.forEach(reg => {
+            const confianzaColor = reg.confianza > 80 ? '#28a745' : reg.confianza > 60 ? '#ffc107' : '#dc3545';
+            html += `
+                <tr>
+                    <td>${reg.persona}</td>
+                    <td>${reg.hora}</td>
+                    <td><span style="text-transform: capitalize;">${reg.tipo}</span></td>
+                    <td><span style="color: ${confianzaColor}; font-weight: bold;">${reg.confianza}%</span></td>
+                </tr>
+            `;
+        });
+
+        html += `
+                </tbody>
+            </table>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    // Actualizar cada 3 segundos
+    setInterval(actualizarEstadisticas, 3000);
+    
+    // Actualizar inmediatamente al cargar
+    actualizarEstadisticas();
+</script>
+{% endblock %}

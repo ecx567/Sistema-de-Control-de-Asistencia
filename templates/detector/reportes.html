@@ -1,0 +1,96 @@
+{% extends 'detector/base.html' %}
+
+{% block title %}Reportes y Estadísticas{% endblock %}
+
+{% block content %}
+<h2>📊 Reportes y Estadísticas</h2>
+
+<div class="info-box">
+    <h3>📅 Período de Análisis</h3>
+    <p>Mostrando datos desde {{ fecha_inicio|date:"d/m/Y" }} hasta {{ fecha_fin|date:"d/m/Y" }}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-top: 30px;">
+    
+    <!-- Registros por día -->
+    <div>
+        <h3 style="margin-bottom: 15px;">📈 Registros por Día</h3>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+            {% if registros_por_dia %}
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th style="text-align: right;">Registros</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros_por_dia %}
+                    <tr>
+                        <td>{{ registro.fecha|date:"d/m/Y" }}</td>
+                        <td style="text-align: right; font-weight: bold; color: #0ea5e9;">{{ registro.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; color: #666;">No hay datos para mostrar</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Top personas -->
+    <div>
+        <h3 style="margin-bottom: 15px;">🏆 Top 5 Personas Más Detectadas</h3>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+            {% if top_personas %}
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Persona</th>
+                        <th style="text-align: right;">Detecciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for persona in top_personas %}
+                    <tr>
+                        <td>{{ persona.persona__apellido }}, {{ persona.persona__nombre }}</td>
+                        <td style="text-align: right; font-weight: bold; color: #0ea5e9;">{{ persona.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; color: #666;">No hay datos para mostrar</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="info-box" style="margin-top: 30px;">
+    <h3>💡 Información</h3>
+    <p>Los reportes se generan automáticamente basándose en las detecciones realizadas por el sistema de OpenCV. Cada vez que se detecta un rostro con alta confianza, se registra automáticamente en la base de datos.</p>
+</div>
+
+<div style="margin-top: 30px;">
+    <a href="{% url 'detector:index' %}" class="btn btn-secondary">← Volver al Dashboard</a>
+    <button onclick="window.print()" class="btn" style="margin-left: 10px;">🖨️ Imprimir Reporte</button>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        nav, footer, .btn {
+            display: none;
+        }
+        body {
+            background: white;
+        }
+        .main-content {
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock %}
