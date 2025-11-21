@@ -1,0 +1,182 @@
+/* Estilos adicionales con paleta de azules y celestes */
+
+/* Colores principales:
+   - Celeste claro: #e0f2fe, #bae6fd
+   - Celeste: #7dd3fc, #38bdf8
+   - Azul sky: #0ea5e9, #0284c7
+   - Azul: #3b82f6, #2563eb
+   - Azul oscuro: #1e40af, #1e3a8a
+*/
+
+/* Variantes de tarjetas con diferentes tonos de azul */
+.stat-card:nth-child(1) {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+}
+
+.stat-card:nth-child(2) {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%) !important;
+}
+
+.stat-card:nth-child(3) {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+}
+
+/* Hover effects mejorados */
+.btn:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+}
+
+/* Info box con borde animado */
+.info-box {
+    border-left: 4px solid #0ea5e9;
+    transition: all 0.3s ease;
+}
+
+.info-box:hover {
+    border-left-width: 6px;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+}
+
+/* Tablas con hover celeste */
+tr:hover {
+    background: #e0f2fe !important;
+    transition: background 0.2s ease;
+}
+
+/* Enlaces con efecto */
+nav a {
+    position: relative;
+    overflow: hidden;
+}
+
+nav a::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #0ea5e9;
+    transition: width 0.3s ease;
+}
+
+nav a:hover::before {
+    width: 100%;
+}
+
+/* Animación de las tarjetas al cargar */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-card {
+    animation: fadeInUp 0.6s ease;
+}
+
+.stat-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+/* Fondo alternativo con patrón */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%),
+        repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255, 255, 255, 0.03) 35px, rgba(255, 255, 255, 0.03) 70px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Sombras con tono azul */
+.main-content {
+    box-shadow: 0 10px 40px rgba(14, 165, 233, 0.15);
+}
+
+header {
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+}
+
+nav {
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+}
+
+/* Video container con borde celeste */
+.video-container {
+    border: 3px solid #0ea5e9;
+    box-shadow: 0 8px 25px rgba(14, 165, 233, 0.3);
+}
+
+/* Botones con variantes */
+.btn-primary {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+    color: #0c4a6e;
+}
+
+/* Forms con estilo azul */
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+/* Encabezados con gradiente de texto */
+h2, h3 {
+    background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Badges y etiquetas */
+.badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.badge-primary {
+    background: #0ea5e9;
+    color: white;
+}
+
+.badge-info {
+    background: #7dd3fc;
+    color: #0c4a6e;
+}
+
+.badge-light {
+    background: #e0f2fe;
+    color: #075985;
+}
