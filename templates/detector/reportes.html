@@ -1,0 +1,203 @@
+{% extends 'detector/base.html' %}
+
+{% block title %}Reportes y Estadísticas{% endblock %}
+
+{% block content %}
+<h2>📊 Reportes y Estadísticas</h2>
+
+<div class="info-box">
+    <h3>📅 Período de Análisis</h3>
+    <p>Mostrando datos desde {{ fecha_inicio|date:"d/m/Y" }} hasta {{ fecha_fin|date:"d/m/Y" }}</p>
+</div>
+
+<!-- Resumen rápido -->
+<div class="summary-grid" style="margin-top: 20px;">
+    <div class="summary-card">
+        <div class="label">Total Personas</div>
+        <div class="big-value" id="summary-total-personas">{{ total_personas|default:0 }}</div>
+        <div class="sub">Personas registradas en el sistema</div>
+    </div>
+    <div class="summary-card">
+        <div class="label">Registros (hoy)</div>
+        <div class="big-value" id="summary-registros-hoy">{{ registros_hoy|default:0 }}</div>
+        <div class="sub">Detecciones realizadas hoy</div>
+    </div>
+    <div class="summary-card">
+        <div class="label">Promedio Confianza</div>
+        <div class="big-value" id="summary-promedio-confianza">--</div>
+        <div class="sub">Promedio de confianza en detecciones recientes</div>
+    </div>
+    <div class="summary-card">
+        <div class="label">Entradas vs Salidas</div>
+        <div class="big-value" id="summary-entradas-salidas">--</div>
+        <div class="sub">Comparativa en los últimos registros</div>
+    </div>
+</div>
+
+<!-- Layout principal: registros por día + top personas + ultimos registros -->
+<div class="grid-main" style="margin-top: 30px; gap: 30px; display: grid; grid-template-columns: 1fr 420px; align-items:start;">
+    <div>
+        <div class="card">
+            <h3>📈 Registros por Día</h3>
+            <div class="card-body">
+                {% if registros_por_dia %}
+                <table class="table-condensed">
+                    <thead>
+                        <tr><th>Fecha</th><th style="text-align:right;">Registros</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in registros_por_dia %}
+                        <tr>
+                            <td>{{ registro.fecha|date:"d/m/Y" }}</td>
+                            <td style="text-align:right; font-weight:bold; color:#0ea5e9;">{{ registro.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="muted">No hay datos para mostrar</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3>🕘 Últimos 10 Registros</h3>
+            <div class="card-body" id="ultimos-registros-table">
+                <p class="muted">Cargando...</p>
+            </div>
+        </div>
+    </div>
+
+    <aside>
+        <div class="card">
+            <h3>🏆 Top 5 Personas</h3>
+            <div class="card-body">
+                {% if top_personas %}
+                <div class="top-list">
+                    {% for persona in top_personas %}
+                    <div class="top-item">
+                        <div class="name">{{ persona.persona__apellido }}, {{ persona.persona__nombre }}</div>
+                        <div class="count">{{ persona.total }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="muted">Sin datos</p>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div class="info-box" style="margin-top: 30px;">
+    <h3>💡 Información</h3>
+    <p>Los reportes se generan automáticamente basándose en las detecciones realizadas por el sistema de OpenCV. Aquí puedes ver un resumen, los registros por día, los últimos eventos y el top de personas detectadas.</p>
+    <p>Puedes imprimir esta página o exportar los datos desde la API.</p>
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'detector:index' %}" class="btn btn-secondary">← Volver al Dashboard</a>
+    <button onclick="window.print()" class="btn" style="margin-left: 10px;">🖨️ Imprimir Reporte</button>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        nav, footer, .btn {
+            display: none;
+        }
+        body {
+            background: white;
+        }
+        .main-content {
+            box-shadow: none;
+        }
+    }
+
+    /* Nuevos estilos para reportes y estadísticas */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+    }
+
+    .summary-card {
+        background: linear-gradient(180deg,#ffffff,#f1fbff);
+        border: 1px solid #e6f3fb;
+        padding: 14px;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        text-align: left;
+    }
+
+    .summary-card .label { font-size: 12px; color: #6b7280; }
+    .summary-card .big-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .summary-card .sub { font-size: 12px; color: #6b7280; margin-top:6px }
+
+    .grid-main { }
+    .card { background:#fff; border:1px solid #edf7fb; border-radius:8px; padding:12px; }
+    .card h3 { margin: 0 0 10px 0; }
+    .card-body { background: #fbfdff; padding: 10px; border-radius:6px; }
+
+    .table-condensed { width: 100%; border-collapse: collapse; }
+    .table-condensed th, .table-condensed td { padding: 8px 6px; border-bottom: 1px solid #eef6fb; }
+
+    .top-list { display:flex; flex-direction: column; gap:8px }
+    .top-item { display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f7fbff }
+    .top-item .name { color:#0b5394; font-weight:600 }
+    .top-item .count { color:#0ea5e9; font-weight:700 }
+
+    .muted { color:#6b7280 }
+
+    @media (max-width:900px) {
+        .grid-main { grid-template-columns: 1fr; }
+        aside { order: 2 }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Obtener datos desde la API y poblar la tabla de últimos registros y métricas
+    fetch('{% url "detector:estadisticas_api" %}')
+        .then(r => r.json())
+        .then(data => {
+            // Promedio confianza
+            const ultimos = data.ultimos_registros || [];
+            if (ultimos.length > 0) {
+                const sum = ultimos.reduce((s, it) => s + (it.confianza || 0), 0);
+                const prom = (sum / ultimos.length).toFixed(1);
+                document.getElementById('summary-promedio-confianza').textContent = prom + '%';
+
+                // Entradas vs salidas
+                let entradas = 0, salidas = 0;
+                ultimos.forEach(it => { if (it.tipo === 'entrada') entradas++; else if (it.tipo === 'salida') salidas++; });
+                document.getElementById('summary-entradas-salidas').textContent = entradas + ' / ' + salidas;
+
+                // Mostrar últimos 10 registros
+                const container = document.getElementById('ultimos-registros-table');
+                let html = '<table class="table-condensed"><thead><tr><th>Persona</th><th>Hora</th><th style="text-align:right">Tipo</th><th style="text-align:right">Confianza</th></tr></thead><tbody>';
+                ultimos.slice(0,10).forEach(r => {
+                    const color = (r.confianza>80)?'#28a745':(r.confianza>60)?'#ffc107':'#dc3545';
+                    html += `<tr><td>${r.persona}</td><td>${r.hora}</td><td style="text-align:right">${r.tipo}</td><td style="text-align:right"><span style="color:${color}; font-weight:700">${r.confianza}%</span></td></tr>`;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } else {
+                document.getElementById('summary-promedio-confianza').textContent = 'N/A';
+                document.getElementById('summary-entradas-salidas').textContent = '0 / 0';
+                document.getElementById('ultimos-registros-table').innerHTML = '<p class="muted">No hay registros recientes</p>';
+            }
+
+            // Actualizar totales rápidos
+            if (document.getElementById('summary-total-personas')) document.getElementById('summary-total-personas').textContent = data.total_personas || {{ total_personas|default:0 }};
+            if (document.getElementById('summary-registros-hoy')) document.getElementById('summary-registros-hoy').textContent = data.registros_hoy || {{ registros_hoy|default:0 }};
+        })
+        .catch(err => {
+            console.error('Error cargando estadísticas:', err);
+            document.getElementById('ultimos-registros-table').innerHTML = '<p class="muted">Error cargando registros</p>';
+        });
+</script>
+{% endblock %}

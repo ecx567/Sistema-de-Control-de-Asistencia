@@ -1,0 +1,55 @@
+{% extends 'detector/base.html' %}
+
+{% block title %}Personas Registradas{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>👥 Personas Registradas</h2>
+    <a href="{% url 'detector:agregar_persona' %}" class="btn">➕ Agregar Persona</a>
+</div>
+
+<div class="info-box">
+    <h3>📋 Lista de Personas</h3>
+    <p>Total de personas activas en el sistema: <strong>{{ personas.count }}</strong></p>
+</div>
+
+{% if personas %}
+<table>
+    <thead>
+        <tr>
+            <th>DNI</th>
+            <th>Nombre Completo</th>
+            <th>Email</th>
+            <th>Fecha de Registro</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for persona in personas %}
+        <tr>
+            <td>{{ persona.dni }}</td>
+            <td>{{ persona.apellido }}, {{ persona.nombre }}</td>
+            <td>{{ persona.email|default:"No especificado" }}</td>
+            <td>{{ persona.fecha_registro|date:"d/m/Y H:i" }}</td>
+            <td>
+                {% if persona.activo %}
+                    <span style="color: #28a745; font-weight: bold;">✓ Activo</span>
+                {% else %}
+                    <span style="color: #dc3545;">✗ Inactivo</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div style="text-align: center; padding: 40px; color: #666;">
+    <p style="font-size: 1.2em;">No hay personas registradas en el sistema.</p>
+    <p>Agrega la primera persona usando el botón de arriba.</p>
+</div>
+{% endif %}
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'detector:index' %}" class="btn btn-secondary">← Volver al Dashboard</a>
+</div>
+{% endblock %}

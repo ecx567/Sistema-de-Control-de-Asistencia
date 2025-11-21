@@ -1,0 +1,12 @@
+
+# Entorno virtual
+venv/
+ENV/
+env/
+.venv
+
+
+# Configuración
+*.env
+.env.local
+.env.*.local
